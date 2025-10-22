@@ -49,14 +49,26 @@ public class Enemy : MonoBehaviour
 
         }
     }
-
+    public void Die()
+    {
+        if (bndCheck.isOnScreen)
+        {
+                if (!calledShipDestroyed)
+                {
+                    calledShipDestroyed = true;
+                    Main.SHIP_DESTROYED(this);
+                }
+                // Destroy this Enemy
+                Destroy(this.gameObject);
+        }
+    }
     public virtual void Move()
     { // c
         Vector3 tempPos = pos;
         tempPos.y -= speed * Time.deltaTime;
         pos = tempPos;
     }
-
+    
     void OnCollisionEnter(Collision coll)
     {
         GameObject otherGO = coll.gameObject;

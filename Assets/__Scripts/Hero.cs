@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class Hero : MonoBehaviour
@@ -10,6 +11,8 @@ public class Hero : MonoBehaviour
     [Header("Inscribed")]
     // These fields control the movement of the ship
     public float speed = 30;
+    public float shiftSpeed = 15;
+    float activeSpeed;
     public float rollMult = -45;
     public float pitchMult = 30;
     public GameObject projectilePrefab;
@@ -28,6 +31,12 @@ public class Hero : MonoBehaviour
     public delegate void WeaponFireDelegate();                                // a     // Create a WeaponFireDelegate event named fireEvent.
     public event WeaponFireDelegate fireEvent;
 
+    [Header("Emery's added shit")]
+    [Range(0, 3)]
+    [SerializeField]
+    private int MissleCount;
+    [SerializeField]
+    private BombCounter counter;
 
 
     void Awake()
@@ -45,6 +54,7 @@ public class Hero : MonoBehaviour
         // Reset the weapons to start _Hero with 1 blaster
         ClearWeapons();
         weapons[0].SetType(eWeaponType.blaster);
+        
     }
 
     void Update()
@@ -52,11 +62,17 @@ public class Hero : MonoBehaviour
         // Pull in information from the Input class
         float hAxis = Input.GetAxis("Horizontal");                            // d
         float vAxis = Input.GetAxis("Vertical");                              // d
-
+        if (Input.GetKey(KeyCode.LeftShift))
+        {
+            activeSpeed = shiftSpeed;
+        }else
+        {
+            activeSpeed = speed;
+        }
         // Change transform.position based on the axes
         Vector3 pos = transform.position;
-        pos.x += hAxis * speed * Time.deltaTime;
-        pos.y += vAxis * speed * Time.deltaTime;
+        pos.x += hAxis * activeSpeed * Time.deltaTime;
+        pos.y += vAxis * activeSpeed * Time.deltaTime;
         transform.position = pos;
 
         // Rotate the ship to make it feel more dynamic                       // e
@@ -73,10 +89,23 @@ public class Hero : MonoBehaviour
         {
             fireEvent();
         }
+        if (Input.GetKeyDown(KeyCode.Q) && MissleCount > 0)
+        {
+            fireMissles();
+        }
+        counter.UpdateCounter(MissleCount);
 
     }
 
-
+    void fireMissles()
+    {
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        MissleCount--;
+        foreach (GameObject enemy in enemies)
+        {
+            enemy.GetComponent<Enemy>().Die();
+        }
+    }
     //void TempFire()
     //{
     //    GameObject projGO = Instantiate<GameObject>(projectilePrefab);
@@ -166,6 +195,9 @@ public class Hero : MonoBehaviour
         Debug.Log("Absorbed PowerUp: " + pUp.type);                         // b
         switch (pUp.type)
         {
+            case eWeaponType.missile:
+                if(MissleCount < 3) MissleCount++;
+                break;
             case eWeaponType.shield:                                              // a 
                 shieldLevel++;
                 break;
